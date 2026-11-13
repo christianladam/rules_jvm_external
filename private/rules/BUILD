@@ -4,4 +4,5 @@ bzl_library(
     name = "implementation",
     srcs = glob(["*.bzl"]),
     visibility = ["//:__subpackages__"],
+    deps = ["@rules_jvm_external_naming//:naming"],
 )

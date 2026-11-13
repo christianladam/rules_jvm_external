@@ -1,6 +1,7 @@
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load(":java_export.bzl", "maven_export")
 load(":maven_project_jar.bzl", "DEFAULT_EXCLUDED_WORKSPACES")
+load(":naming.bzl", "generated_name")
 
 KOTLIN_STDLIB = "rules_kotlin"
 
@@ -66,7 +67,7 @@ def kt_jvm_export(
     """
 
     maven_coordinates_tags = ["maven_coordinates=%s" % maven_coordinates]
-    lib_name = "%s-lib" % name
+    lib_name = generated_name(name, "lib")
 
     javadocopts = kwargs.pop("javadocopts", None)
 

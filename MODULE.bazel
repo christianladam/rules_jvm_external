@@ -25,6 +25,11 @@ bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True, repo_name 
 compat_proxy = use_extension("@rules_java//java:rules_java_deps.bzl", "compatibility_proxy")
 use_repo(compat_proxy, "compatibility_proxy")
 
+# Picks the separator used in generated target names. Root modules can set it with
+# `naming.configure(separator = "_")`; see "Generated target names" in docs/api.md.
+naming = use_extension(":extensions.bzl", "naming")
+use_repo(naming, "rules_jvm_external_naming")
+
 maven = use_extension(":extensions.bzl", "maven")
 
 _MAVEN_VERSION = "3.9.10"

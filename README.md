@@ -994,6 +994,27 @@ Or, to publish to a GCP Artifact Registry:
 When using the `gpg_sign` option, the current default key will be used for
 signing, and the `gpg` binary needs to be installed on the machine.
 
+### Generated target names
+
+`java_export` and `kt_jvm_export` create several targets named after the target you
+declare, joining the words with `-`: `exported_lib-lib`, `exported_lib-project`,
+`exported_lib-maven-artifact`, `exported_lib-maven-source`, `exported_lib-docs` and
+`exported_lib-pom`. `maven_bom` creates `<name>-dependencies` and
+`<name>-dependencies.publish`.
+
+To use `_` instead (`exported_lib_lib`, `exported_lib_maven_source` and so on), add
+this to your root `MODULE.bazel`:
+
+```starlark
+naming = use_extension("@rules_jvm_external//:extensions.bzl", "naming")
+naming.configure(separator = "_")
+```
+
+Only the root module's setting is used, and it applies to every module in the build.
+Targets that start with a dot, like `exported_lib.publish`, keep the dot; only the
+words after it follow the separator, so `exported_lib.bom-fragment` becomes
+`exported_lib.bom_fragment`.
+
 ## Configuring the dependency resolver
 
 `rules_jvm_external` supports different mechanisms for dependency resolution.

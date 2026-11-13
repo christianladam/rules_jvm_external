@@ -8,6 +8,7 @@ load(":dependency_tree_parser_test.bzl", "dependency_tree_parser_test_suite")
 load(":java_utilities_test.bzl", "java_utilities_test_suite")
 load(":layering_test.bzl", "layering_test_suite")
 load(":maven_version_test.bzl", "maven_version_test_suite")
+load(":naming_test.bzl", "naming_test_suite")
 load(":proxy_test.bzl", "proxy_test_suite")
 load(":specs_test.bzl", "artifact_specs_test_suite")
 load(":v3_lock_file_test.bzl", "v3_lock_file_test_suite")
@@ -35,6 +36,8 @@ java_utilities_test_suite()
 layering_test_suite()
 
 maven_version_test_suite()
+
+naming_test_suite()
 
 proxy_test_suite()
 

@@ -131,4 +131,38 @@ Allows specific maven coordinates to be redirected elsewhere. Commonly used to r
 | <a id="maven.override-target"></a>target |  Target to use in place of maven coordinates   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
 | <a id="maven.override-visibility"></a>visibility |  Visibility of the generated alias target   | List of strings | optional |  `[]`  |
 
+<a id="naming"></a>
 
+## naming
+
+<pre>
+naming = use_extension("@rules_jvm_external//:extensions.bzl", "naming")
+naming.configure(<a href="#naming.configure-separator">separator</a>)
+</pre>
+
+Chooses the separator rules_jvm_external uses in the names of targets its macros
+generate, such as `java_export`'s `-lib`, `-project`, `-maven-source`, `-docs` and
+`-pom` targets.
+
+Only the root module's setting is used. The default is `"-"`. `.publish` targets keep
+their dot either way.
+
+```starlark
+naming = use_extension("@rules_jvm_external//:extensions.bzl", "naming")
+naming.configure(separator = "_")
+```
+
+
+**TAG CLASSES**
+
+<a id="naming.configure"></a>
+
+### configure
+
+Sets how rules_jvm_external's macros name the targets they generate.
+
+**Attributes**
+
+| Name  | Description | Type | Mandatory | Default |
+| :------------- | :------------- | :------------- | :------------- | :------------- |
+| <a id="naming.configure-separator"></a>separator |  The separator placed between a target's name and the words the macro adds, and between those words: `"-"` gives `foo-maven-source`, `"_"` gives `foo_maven_source`.   | String | required |  |

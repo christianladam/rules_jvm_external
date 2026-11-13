@@ -8,6 +8,7 @@ load(
     "generate_pom",
     "merge_and_sort_exclusions",
 )
+load(":naming.bzl", "dotted_name", "generated_name")
 
 def _label(label_or_string):
     if type(label_or_string) == "Label":
@@ -199,7 +200,7 @@ def maven_bom(
     fragments = []
     labels = [_label(je) for je in java_exports]
 
-    fragments = [l.same_package_label("%s.bom-fragment" % l.name) for l in labels]
+    fragments = [l.same_package_label(dotted_name(l.name, "bom", "fragment")) for l in labels]
 
     _maven_bom(
         name = name,
@@ -224,7 +225,7 @@ def maven_bom(
 
     if dependencies_maven_coordinates:
         _maven_dependencies_bom(
-            name = "%s-dependencies" % name,
+            name = generated_name(name, "dependencies"),
             maven_coordinates = dependencies_maven_coordinates,
             pom_template = dependencies_pom_template,
             fragments = fragments,
@@ -236,9 +237,9 @@ def maven_bom(
         )
 
         maven_publish(
-            name = "%s-dependencies.publish" % name,
+            name = generated_name(name, "dependencies") + ".publish",
             coordinates = dependencies_maven_coordinates,
-            pom = "%s-dependencies" % name,
+            pom = generated_name(name, "dependencies"),
             tags = tags,
             testonly = testonly,
             visibility = visibility,

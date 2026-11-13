@@ -39,6 +39,18 @@ tasks:
   #    working_directory: examples/android_local_test
   #    build_targets:
   #      - "//..."
+  generated-names-linux:
+    name: "Generated target names example"
+    platform: ubuntu2204
+    working_directory: examples/generated_names
+    test_targets:
+      - "//..."
+  generated-names-macos:
+    name: "Generated target names example"
+    platform: macos_arm64
+    working_directory: examples/generated_names
+    test_targets:
+      - "//..."
   java-export-linux:
     name: "java-export example"
     platform: ubuntu2204

@@ -1,0 +1,16 @@
+module(name = "rules_jvm_external_example_generated_names")
+
+bazel_dep(name = "bazel_skylib", version = "1.8.1")
+bazel_dep(name = "rules_java", version = "9.3.0")
+bazel_dep(name = "rules_jvm_external", version = "ignored")
+bazel_dep(name = "rules_kotlin", version = "2.4.0")
+
+local_path_override(
+    module_name = "rules_jvm_external",
+    path = "../../",
+)
+
+# Name generated targets `foo_lib`, `foo_maven_source` and so on, instead of the
+# default `foo-lib` and `foo-maven-source`.
+naming = use_extension("@rules_jvm_external//:extensions.bzl", "naming")
+naming.configure(separator = "_")

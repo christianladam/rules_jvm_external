@@ -95,6 +95,9 @@ Generated rules:
   * `name-pom`: The pom.xml file.
   * `name.publish`: To be executed by `bazel run` to publish to a maven repo.
 
+The `-` in these names can be changed to `_` with the `naming` module extension;
+see "Generated target names" in the README.
+
 
 **PARAMETERS**
 

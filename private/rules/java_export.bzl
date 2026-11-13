@@ -4,6 +4,7 @@ load(":javadoc.bzl", "javadoc")
 load(":maven_bom_fragment.bzl", "maven_bom_fragment")
 load(":maven_project_jar.bzl", "DEFAULT_EXCLUDED_WORKSPACES", "maven_project_jar")
 load(":maven_publish.bzl", "maven_publish")
+load(":naming.bzl", "dotted_name", "generated_name")
 load(":pom_file.bzl", "pom_file")
 
 def java_export(
@@ -63,6 +64,9 @@ def java_export(
       * `name-pom`: The pom.xml file.
       * `name.publish`: To be executed by `bazel run` to publish to a maven repo.
 
+    The `-` in these names can be changed to `_` with the `naming` module extension;
+    see "Generated target names" in the README.
+
     Args:
       name: A unique name for this target
       maven_coordinates: The maven coordinates for this target.
@@ -100,7 +104,7 @@ def java_export(
     """
 
     maven_coordinates_tags = ["maven_coordinates=%s" % maven_coordinates]
-    lib_name = "%s-lib" % name
+    lib_name = generated_name(name, "lib")
 
     javadocopts = kwargs.pop("javadocopts", None)
     doc_deps = kwargs.pop("doc_deps", [])
@@ -215,6 +219,9 @@ def maven_export(
       * `name-pom`: The pom.xml file.
       * `name.publish`: To be executed by `bazel run` to publish to a maven repo.
 
+    The `-` in these names can be changed to `_` with the `naming` module extension;
+    see "Generated target names" in the README.
+
     Args:
       name: A unique name for this target
       maven_coordinates: The maven coordinates for this target.
@@ -266,7 +273,7 @@ def maven_export(
     if lib_name:
         # Merge the jars to create the maven project jar
         maven_project_jar(
-            name = "%s-project" % name,
+            name = generated_name(name, "project"),
             target = ":%s" % lib_name,
             maven_coordinates = maven_coordinates,
             manifest_entries = manifest_entries,
@@ -281,9 +288,9 @@ def maven_export(
         )
 
         native.filegroup(
-            name = "%s-maven-artifact" % name,
+            name = generated_name(name, "maven", "artifact"),
             srcs = [
-                ":%s-project" % name,
+                ":" + generated_name(name, "project"),
             ],
             output_group = "maven_artifact",
             visibility = visibility,
@@ -293,24 +300,24 @@ def maven_export(
 
         if not "no-sources" in tags:
             native.filegroup(
-                name = "%s-maven-source" % name,
+                name = generated_name(name, "maven", "source"),
                 srcs = [
-                    ":%s-project" % name,
+                    ":" + generated_name(name, "project"),
                 ],
                 output_group = "maven_source",
                 visibility = visibility,
                 tags = tags,
                 testonly = testonly,
             )
-            classifier_artifacts.setdefault("sources", ":%s-maven-source" % name)
+            classifier_artifacts.setdefault("sources", ":" + generated_name(name, "maven", "source"))
 
     docs_jar = None
     if not "no-javadocs" in tags and lib_name:
-        docs_jar = "%s-docs" % name
+        docs_jar = generated_name(name, "docs")
         javadoc(
             name = docs_jar,
             deps = [
-                ":%s-project" % name,
+                ":" + generated_name(name, "project"),
             ] + deploy_env,
             javadocopts = javadocopts,
             doc_deps = doc_deps,
@@ -335,7 +342,7 @@ def maven_export(
     }
 
     pom_file(
-        name = "%s-pom" % name,
+        name = generated_name(name, "pom"),
         target = ":%s" % lib_name if lib_name else None,
         coordinates = maven_coordinates if not lib_name else None,
         pom_template = pom_template,
@@ -350,8 +357,8 @@ def maven_export(
     maven_publish(
         name = "%s.publish" % name,
         coordinates = maven_coordinates,
-        pom = "%s-pom" % name,
-        artifact = (":%s-maven-artifact" % name) if lib_name else target,
+        pom = generated_name(name, "pom"),
+        artifact = (":" + generated_name(name, "maven", "artifact")) if lib_name else target,
         classifier_artifacts = {v: k for (k, v) in classifier_artifacts.items() if v},
         visibility = visibility,
         tags = tags,
@@ -364,12 +371,12 @@ def maven_export(
     # https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#bill-of-materials-bom-poms
     if lib_name:
         maven_bom_fragment(
-            name = "%s.bom-fragment" % name,
+            name = dotted_name(name, "bom", "fragment"),
             maven_coordinates = maven_coordinates,
             artifact = ":%s" % lib_name,
-            src_artifact = ":%s-maven-source" % name,
-            javadoc_artifact = None if "no-javadocs" in tags else ":%s-docs" % name,
-            pom = ":%s-pom" % name,
+            src_artifact = ":" + generated_name(name, "maven", "source"),
+            javadoc_artifact = None if "no-javadocs" in tags else ":" + generated_name(name, "docs"),
+            pom = ":" + generated_name(name, "pom"),
             exclusions = exclusions_dict_json_strings,
             testonly = testonly,
             tags = tags,
@@ -380,7 +387,7 @@ def maven_export(
         # Finally, alias the primary output
         native.alias(
             name = name,
-            actual = ":%s-project" % name,
+            actual = ":" + generated_name(name, "project"),
             visibility = visibility,
             tags = tags,
             testonly = testonly,
